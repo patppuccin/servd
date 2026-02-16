@@ -1,0 +1,27 @@
+# GITIGNORE Configuration for SERVD
+
+# Build artifacts
+dist/
+
+# Go Artifacts
+*.test
+*.out
+coverage.out
+
+# Tools & Utilities
+tools/
+
+# Logs & Temp Files
+*.log
+*.tmp
+*.cache
+*.bak
+
+# Environment Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.vscode/
+.idea/
+.zed

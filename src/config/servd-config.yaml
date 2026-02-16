@@ -1,0 +1,55 @@
+# servd Global Configuration
+# Default location: {{cfg_dir}}/config.yaml (see path expansions below)
+
+# Paths Expansions (based on the operating system)
+# {{data_dir}} : /var/lib/servd (Linux/macOS) or C:\ProgramData\servd (Windows)
+# {{logs_dir}} : /var/log/servd (Linux/macOS) or C:\ProgramData\servd\logs (Windows)
+# {{cfg_dir}}  : /etc/servd (Linux/macOS) or C:\ProgramData\servd (Windows)
+# {{run_dir}}  : /var/run (Linux/macOS) or C:\ProgramData\servd (Windows)
+
+# General settings
+console:
+  editor: vim                         # Editor for 'servd edit' ($EDITOR < config < cli flag)
+  log_level: info                     # Logging level: debug, info, warn, error (default: info)
+  no_color: false                     # Disable colored output globally (default: false)
+  output_format: table                # table, json, yaml, csv
+
+# Default Service configurations (can be overridden per-service)
+services:
+  root_dir: "{{cfg_dir}}/services"    # Where service definition files are stored
+  start_timeout_seconds: 30           # Graceful startup timeout
+  stop_timeout_seconds: 30            # Graceful shutdown timeout
+  restart_policy: on-failure          # always, on-failure, never
+  restart_delay_seconds: 5            # Delay between restart attempts
+  max_restarts: 3                     # Max attempts before give up (0 = unlimited)
+
+# Logs configuration
+logs:
+  root_dir: "{{logs_dir}}"            # Where service logs are stored
+  format: jsonl                       # jsonl, text
+  max_size_mb: 100                    # Maximum log file size before rotation
+  max_backups: 5                      # Number of rotated log files to keep
+  max_age_days: 30                    # Days to keep old log files
+  compress: true                      # Compress rotated logs
+  
+# SERVD manager settings (when running as a service)
+manager:
+  pid_file: "{{run_dir}}/servd.pid"   # PID file for servd manager
+  health_check_interval: 30           # Seconds between service health checks
+
+  metrics_enabled: false              # Enable Prometheus metrics
+  metrics_port: 8080                  # Prometheus metrics port
+  metrics_address: 127.0.0.1          # Prometheus metrics bind address
+  metrics_path: /metrics              # Prometheus metrics endpoint path
+
+  ui_enabled: false                   # Enable web UI
+  ui_port: 9876                       # Web UI port
+  ui_address: 127.0.0.1               # Web UI bind address
+  
+  api_enabled: false                  # Enable REST API
+  api_port: 8081                      # REST API port
+  api_address: 127.0.0.1              # REST API bind address
+  
+# Notifications (future feature)
+notifications:
+  enabled: false

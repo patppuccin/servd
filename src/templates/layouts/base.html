@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+
+    <title>SERVD | {{if .PageTitle}}{{.PageTitle}}{{else}}Service Manager{{end}}</title>
+    <meta name="description" content="SERVD is a  
+        cross-platform service manager for Linux, macOS, and Windows. 
+        It provides a unified interface for managing services,  
+        including dependencies, restart policies, and health checks. 
+        It also includes an integrated web dashboard for monitoring 
+        and managing your services.">
+
+    <!-- Favicon -->
+    <link rel="icon" href="/assets/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/assets/icon-192.png">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/assets/manifest.json">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/assets/app.min.css">
+
+    <!-- Early dark mode toggle to prevent flash -->
+    <script type="text/javascript">
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    </script>
+
+    <!-- Scripts -->
+    <script src="/assets/htmx-base.min.js" defer></script>
+    <script src="/assets/htmx-sse.min.js" defer></script>
+</head>
+
+
+<body class="bg-base-100 min-h-screen">
+    <!-- Navbar -->
+    <nav class="navbar bg-base-200 shadow-lg">
+        <div class="flex-1">
+            <a href="/" class="btn btn-ghost text-xl">
+                <span class="text-primary font-bold">serv</span><span class="font-bold">d</span>
+            </a>
+        </div>
+        <div class="flex-none">
+            <ul class="menu menu-horizontal px-1">
+                <li><a href="/" {{if eq $.CurrentPage "dashboard" }}class="active" {{end}}>Dashboard</a></li>
+                <li><a href="/metrics" {{if eq $.CurrentPage "metrics" }}class="active" {{end}}>Metrics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-6">
+        {{template "content" .}}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-4 bg-base-200 text-base-content mt-auto">
+        <div>
+            <p class="text-sm opacity-70">servd v{{.Version}} - Cross-platform service manager</p>
+        </div>
+    </footer>
+</body>
+
+</html>
