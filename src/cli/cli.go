@@ -10,23 +10,25 @@ import (
 	"github.com/spf13/cobra"
 )
 
-type cliLog struct{}
+type cliLogger struct{}
 
-func (c *cliLog) Debug(msg string) {
+func (c cliLogger) Debug(msg string) {
 	os.Stdout.WriteString(color.New(color.FgHiBlack).Sprint("[~]") + " " + msg + "\n")
 }
 
-func (c *cliLog) Info(msg string) {
+func (c cliLogger) Info(msg string) {
 	os.Stdout.WriteString(color.New(color.FgBlue).Sprint("[i]") + " " + msg + "\n")
 }
 
-func (c *cliLog) Warn(msg string) {
+func (c cliLogger) Warn(msg string) {
 	os.Stdout.WriteString(color.New(color.FgYellow).Sprint("[!]") + " " + msg + "\n")
 }
 
-func (c *cliLog) Error(msg string) {
+func (c cliLogger) Error(msg string) {
 	os.Stdout.WriteString(color.New(color.FgRed).Sprint("[x]") + " " + msg + "\n")
 }
+
+var log = cliLogger{}
 
 func banner(msg string) string {
 	var sb strings.Builder
@@ -72,7 +74,10 @@ func init() {
 
 	ServdCmd.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
 		cmd.Help()
-
+		os.Stdout.WriteString("\n")
+		log.Error(err.Error())
+		os.Stdout.WriteString("\n")
+		os.Exit(1)
 		return nil
 	})
 

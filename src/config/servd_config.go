@@ -6,15 +6,13 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
 //go:embed servd-config.yaml
 var ServdConfigTemplate string
-
-//go:embed service-config.yaml
-var ServiceConfigTemplate string
 
 type Console struct {
 	Editor       string `yaml:"editor"`
@@ -39,7 +37,7 @@ type Manager struct {
 }
 
 type Services struct {
-	RootDir             string `yaml:"root_dir"` // ✅ matches YAML
+	RootDir             string `yaml:"root_dir"`
 	StartTimeoutSeconds int    `yaml:"start_timeout_seconds"`
 	StopTimeoutSeconds  int    `yaml:"stop_timeout_seconds"`
 	RestartPolicy       string `yaml:"restart_policy"`
@@ -48,7 +46,7 @@ type Services struct {
 }
 
 type Logs struct {
-	RootDir    string `yaml:"root_dir"` // ✅ matches YAML
+	RootDir    string `yaml:"root_dir"`
 	Format     string `yaml:"format"`
 	MaxSizeMB  int    `yaml:"max_size_mb"`
 	MaxBackups int    `yaml:"max_backups"`
@@ -69,6 +67,69 @@ type ServdConfig struct {
 }
 
 func (c *ServdConfig) ExpandPaths() (*ServdConfig, error) {
+	var templates map[string]string
+	if runtime.GOOS == "windows" {
+		programData := os.Getenv("ProgramData")
+		if programData == "" {
+			programData = "C:\\ProgramData"
+		}
+		baseDir := filepath.Join(programData, "servd")
+		templates = map[string]string{
+			"{{data_dir}}": baseDir,
+			"{{logs_dir}}": filepath.Join(baseDir, "logs"),
+			"{{cfg_dir}}":  baseDir,
+			"{{run_dir}}":  baseDir,
+		}
+	} else {
+		templates = map[string]string{
+			"{{data_dir}}": "/var/lib/servd",
+			"{{logs_dir}}": "/var/log/servd",
+			"{{cfg_dir}}":  "/etc/servd",
+			"{{run_dir}}":  "/var/run",
+		}
+	}
+
+	expandPath := func(path string) (string, error) {
+		if path == "" {
+			return path, nil
+		}
+
+		for template, value := range templates {
+			path = strings.ReplaceAll(path, template, value)
+		}
+
+		path = os.ExpandEnv(path)
+
+		if len(path) > 0 && path[0] == '~' {
+			homeDir, err := os.UserHomeDir()
+			if err != nil {
+				return "", err
+			}
+			if len(path) == 1 {
+				path = homeDir
+			} else if path[1] == '/' || path[1] == '\\' {
+				path = filepath.Join(homeDir, path[2:])
+			}
+		}
+
+		absPath, err := filepath.Abs(path)
+		if err != nil {
+			return "", err
+		}
+		return filepath.Clean(absPath), nil
+	}
+
+	var err error
+	if c.Services.RootDir, err = expandPath(c.Services.RootDir); err != nil {
+		return nil, fmt.Errorf("failed to expand services root_dir: %w", err)
+	}
+	if c.Logs.RootDir, err = expandPath(c.Logs.RootDir); err != nil {
+		return nil, fmt.Errorf("failed to expand logs root_dir: %w", err)
+	}
+	if c.Manager.PidFile, err = expandPath(c.Manager.PidFile); err != nil {
+		return nil, fmt.Errorf("failed to expand manager pid_file: %w", err)
+	}
+
 	return c, nil
 }
 
@@ -107,6 +168,5 @@ func GetConfig(configPath string) (*ServdConfig, error) {
 		return nil, fmt.Errorf("failed to parse config: %w", err)
 	}
 
-	// Expand template paths
 	return cfg.ExpandPaths()
 }
